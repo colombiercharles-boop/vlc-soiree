@@ -133,8 +133,8 @@ button:hover{border-color:var(--gold)}
 
 
 /* Intro narrative */
-#intro{position:fixed;inset:0;background:#0b0b0d;z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px}
-#intro-letter{background:#0f0e0a;border:1px solid #2a2a1e;max-width:520px;width:100%;padding:32px 36px;position:relative;box-shadow:0 0 60px rgba(201,162,75,.08)}
+#intro{position:fixed;inset:0;background:#0b0b0d;z-index:9000;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto}
+#intro-letter{background:#0f0e0a;border:1px solid #2a2a1e;max-width:520px;width:100%;padding:32px 36px;position:relative;box-shadow:0 0 60px rgba(201,162,75,.08);margin:auto}
 #intro-letter::before{content:’’;position:absolute;inset:0;background:repeating-linear-gradient(transparent,transparent 28px,rgba(201,162,75,.03) 28px,rgba(201,162,75,.03) 29px);pointer-events:none}
 .il-stamp{font-size:9px;letter-spacing:.3em;color:var(--gold);border:1px solid #3a3a28;padding:3px 10px;display:inline-block;margin-bottom:16px;opacity:.8}
 .il-title{font-size:11px;letter-spacing:.25em;color:var(--dim);text-transform:uppercase;margin-bottom:20px;border-bottom:1px solid #2a2a1e;padding-bottom:10px}
