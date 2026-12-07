@@ -676,7 +676,7 @@ iVBORw0KGgoAAAANSUhEUgAAA3cAAARrCAYAAAAggF94AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8
 </main>
 <script>
 // ====== À MODIFIER ======
-var START = new Date("2026-12-19T21:00:00+01:00");
+var START = TEST ? new Date() : new Date("2026-12-19T21:00:00+01:00");
 var PASSWORDS = {SILENCE:"01",MIROIR:"02",FUMEE:"03",CORBEAU:"04",ECHO:"05",VELOURS:"06",CENDRE:"07",OMBRE:"08",SERRURE:"09",MINUIT:"10",PIVOT:"11",TEMOIN:"12",PRISME:"13",ALIBI:"14",RELIQUE:"15",MARBRE:"16",FANTOME:"17",CODEX:"18",LAITON:"19",ZENITH:"20"};
 var WRONG_LOCK=30, WRONG_PEN=30, HINT_PEN=120, lastAdd=0;
 // Chapitres d’exemple : remplacez textes, indices et empreintes (SHA-256 de la réponse en majuscules, sans accents ni espaces)
