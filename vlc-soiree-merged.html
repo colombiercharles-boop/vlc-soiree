@@ -670,27 +670,42 @@ var CH=[
 ];
 // ========================
 var $=function(i){return document.getElementById(i)};
-var TEST=location.hash==="#test", db=null, me=null, P=null, lockUntil=0, rows={};
+var TEST=location.hash==="#test", P=null, lockUntil=0, rows={};
+
+// ── Firebase Realtime Database (REST API — aucune dépendance) ──
+var FB_URL="https://affaire-valmont-default-rtdb.europe-west1.firebasedatabase.app";
+var FB_KEY="AIzaSyDSrfL3rjL6PFEtfdLMvZ03kMQcFLBPZkU";
+function fbPath(path){return FB_URL+"/"+path+".json?key="+FB_KEY}
+function fbSet(path,data){return fetch(fbPath(path),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}).catch(function(){})}
+function fbGet(path){return fetch(fbPath(path)).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
+var _fbPoll=null;
+function fbStartPolling(){if(_fbPoll)return;_fbPoll=setInterval(function(){fbGet("players").then(function(data){if(!data||typeof data!=="object")return;rows={};Object.keys(data).forEach(function(k){if(data[k])rows[k]=data[k];});drawLB();if(typeof renderMenuLb==="function")renderMenuLb();});},5000);}
+// ──────────────────────────────────────────────────────────────
 function norm(t){return t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"").toUpperCase()}
 async function sha(t){var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
 function fmt(s){s=Math.max(0,Math.round(s));var h=Math.floor(s/3600),m=Math.floor(s/60)%60,r=s%60,p=function(n){return String(n).padStart(2,"0")};return (h?h+":":"")+p(m)+":"+p(r)}
 function started(){return TEST||new Date()>=START}
-function save(){try{localStorage.setItem("vlcP",JSON.stringify(P))}catch(e){}
-  if(db){try{db.doc("players/"+P.n).set({n:P.n,ch:P.ch,pen:P.pen,done:P.done||0}).catch(function(){})}catch(e){}}}
-async function connect(){
-  try{db=await claude.use("db")}catch(e){db=null}
-  if(!db){$("lbNote").textContent="Classement indisponible sur cet appareil : votre temps final s’affichera pour être transmis.";return}
-  try{db.collection("players").onSnapshot(function(sn){rows={};sn.docs.forEach(function(d){if(d.exists)rows[d.id]=d.data()});drawLB()},function(){$("lbNote").textContent="Classement indisponible."})}catch(e){}
+function save(){
+  try{localStorage.setItem("vlcP",JSON.stringify(P))}catch(e){}
+  fbSet("players/"+P.n,{n:P.n,ch:P.ch,pen:P.pen,done:P.done||0,ts:Date.now()});
+}
+function connect(){
+  fbGet("players").then(function(data){
+    rows={};
+    if(data&&typeof data==="object"){Object.keys(data).forEach(function(k){if(data[k])rows[k]=data[k];});}
+    drawLB();if(typeof renderMenuLb==="function")renderMenuLb();
+  });
+  fbStartPolling();
 }
 function score(r){return r.done?((r.done-START)/1000+r.pen):null}
 function drawLB(){
-  var a=Object.keys(rows).map(function(k){return rows[k]});
+  var a=Object.values(rows);
   a.sort(function(x,y){if(x.ch!==y.ch)return y.ch-x.ch;if(x.ch>=CH.length&&y.ch>=CH.length)return score(x)-score(y);return x.pen-y.pen});
-  var box=$("lb");box.textContent="";
+  var box=$("lb");if(!box)return;box.textContent="";
   if(!a.length){box.textContent="Aucun enquêteur pour l’instant.";return}
   a.forEach(function(r,i){var d=document.createElement("div");if(i<3&&r.ch>=CH.length)d.className="top";if(P&&r.n===P.n)d.className+=" me";
-    var l=document.createElement("span");l.textContent=(i+1)+". Dossier "+r.n;
-    var v=document.createElement("span");v.textContent=r.ch>=CH.length?fmt(score(r)):("chap. "+r.ch+"/"+CH.length);
+    var l=document.createElement("span");l.textContent=(i+1)+". EnquêteurN°"+r.n;
+    var v=document.createElement("span");v.textContent=r.ch>=CH.length?("✓ "+fmt(score(r))):("Dossier "+r.ch+"/"+CH.length);
     d.appendChild(l);d.appendChild(v);box.appendChild(d)})
 }
 function render(){
@@ -812,20 +827,18 @@ function renderDossiers(){
 }
 
 function renderMenuLb(){
-  if(!db){$("menu-lb").innerHTML='<span style="font-size:11px;color:var(--dim)">Classement synchronisé à la fin de la soirée.</span>';return;}
-  db.query("scores",{order:"score",limit:10}).then(function(rows){
-    if(!rows||!rows.length){$("menu-lb").innerHTML='<span style="font-size:11px;color:var(--dim)">Aucun enquêteur pour l\'instant.</span>';return;}
-    var lb=$("menu-lb"); lb.innerHTML="";
-    rows.forEach(function(r,i){
-      var d=document.createElement("div");
-      d.className="menu-lb-row";
-      var isMe=r.id===P.n;
-      d.innerHTML='<span style="color:'+(isMe?"var(--gold)":"var(--dim)");
-      d.innerHTML+='">'+String(i+1).padStart(2,"0")+' · ENQUÊTEUR N°'+r.id+'</span>';
-      d.innerHTML+='<span style="color:'+(isMe?"var(--gold)":"var(--fg)")+'">'+fmt(r.score)+'</span>';
-      lb.appendChild(d);
-    });
-  }).catch(function(){});
+  var a=Object.values(rows);
+  a.sort(function(x,y){if(x.ch!==y.ch)return y.ch-x.ch;if(x.ch>=CH.length&&y.ch>=CH.length)return score(x)-score(y);return x.pen-y.pen});
+  var lb=$("menu-lb"); if(!lb)return; lb.innerHTML="";
+  if(!a.length){lb.innerHTML='<span style="font-size:11px;color:var(--dim)">Aucun enquêteur connecté.</span>';return;}
+  a.slice(0,10).forEach(function(r,i){
+    var d=document.createElement("div");
+    d.className="menu-lb-row";
+    var isMe=P&&r.n===P.n;
+    d.innerHTML='<span style="color:'+(isMe?"var(--gold)":"var(--dim)")+'">'+String(i+1).padStart(2,"0")+' · N°'+r.n+'</span>';
+    d.innerHTML+='<span style="color:'+(isMe?"var(--gold)":"var(--fg)")+'">'+( r.ch>=CH.length?("✓ "+fmt(score(r))):("Ch."+r.ch+"/"+CH.length))+'</span>';
+    lb.appendChild(d);
+  });
 }
 
 function showEnd(){
@@ -835,21 +848,19 @@ function showEnd(){
   $("end-pen").textContent=P.pen+" s";
   $("end-score").textContent=sc;
   var es=$("endscreen"); es.style.display="flex";
-  // Classement dans l'écran de fin
-  if(db){
-    db.query("scores",{order:"score",limit:10}).then(function(rows){
-      if(!rows||!rows.length)return;
-      var el=$("end-classement"); el.innerHTML="";
-      rows.forEach(function(r,i){
-        var d=document.createElement("div");
-        d.className="classement-row"+(r.n===P.n?" me":"");
-        d.innerHTML='<span>'+(i+1)+'. Enquêteur '+r.n+'</span><span>'+fmt(r.score)+'</span>';
-        el.appendChild(d);
-      });
-    }).catch(function(){});
-  } else {
-    $("end-classement").innerHTML='<span style="color:var(--dim);font-size:11px">Score : '+sc+' · Code : '+P.n+'-'+Math.round(score({done:P.done,pen:P.pen}))+' (communiquez ce code à l\'organisateur)</span>';
-  }
+  // Classement final depuis Firebase
+  fbGet("players").then(function(data){
+    var a=data&&typeof data==="object"?Object.values(data):[];
+    a.sort(function(x,y){if(x.ch!==y.ch)return y.ch-x.ch;if(x.ch>=CH.length&&y.ch>=CH.length)return score(x)-score(y);return x.pen-y.pen});
+    var el=$("end-classement"); if(!el)return; el.innerHTML="";
+    if(!a.length){el.innerHTML='<span style="color:var(--dim);font-size:11px">Score : '+sc+'</span>';return;}
+    a.slice(0,10).forEach(function(r,i){
+      var d=document.createElement("div");
+      d.className="classement-row"+(P&&r.n===P.n?" me":"");
+      d.innerHTML='<span>'+(i+1)+'. N°'+r.n+'</span><span>'+(r.ch>=CH.length?("✓ "+fmt(score(r))):("Ch."+r.ch+"/"+CH.length))+'</span>';
+      el.appendChild(d);
+    });
+  });
 }
 function begin(){
   $("gate").classList.add("hidden");
