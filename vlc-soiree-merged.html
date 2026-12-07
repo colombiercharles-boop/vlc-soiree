@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>VLC · La séance</title>
+<title>L'Affaire Valmont</title>
 <style>
 :root{--bg:#0b0b0d;--fg:#e8e2d0;--dim:#7d7a70;--gold:#c9a24b;--red:#d2453b;--card:#141417;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0b0d;--fg:#e8e2d0}}
@@ -131,15 +131,87 @@ button:hover{border-color:var(--gold)}
 #msg-murd5.err{color:var(--red)}
 #pen-row5{font-size:10px;color:var(--dim);text-align:center;margin-top:4px;letter-spacing:.06em}
 
-</style></head><body><main>
-<h1>VLC</h1><p class="sub" id="sub">La séance</p>
 
-<section id="gate" class="card">
-  <div class="row"><input id="dos" inputmode="numeric" placeholder="DOSSIER" maxlength="2"><input id="pw" placeholder="MOT" autocapitalize="characters" autocomplete="off"></div>
-  <button id="enter" style="width:100%;margin-top:14px">ENTRER</button><div class="err" id="gerr"></div>
+/* Intro narrative */
+#intro{position:fixed;inset:0;background:#0b0b0d;z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px}
+#intro-letter{background:#0f0e0a;border:1px solid #2a2a1e;max-width:520px;width:100%;padding:32px 36px;position:relative;box-shadow:0 0 60px rgba(201,162,75,.08)}
+#intro-letter::before{content:’’;position:absolute;inset:0;background:repeating-linear-gradient(transparent,transparent 28px,rgba(201,162,75,.03) 28px,rgba(201,162,75,.03) 29px);pointer-events:none}
+.il-stamp{font-size:9px;letter-spacing:.3em;color:var(--gold);border:1px solid #3a3a28;padding:3px 10px;display:inline-block;margin-bottom:16px;opacity:.8}
+.il-title{font-size:11px;letter-spacing:.25em;color:var(--dim);text-transform:uppercase;margin-bottom:20px;border-bottom:1px solid #2a2a1e;padding-bottom:10px}
+.il-body{font-size:13px;line-height:1.9;color:var(--fg);white-space:pre-line;position:relative;z-index:1}
+.il-body em{color:var(--gold);font-style:normal}
+.il-sig{margin-top:20px;font-size:11px;color:var(--dim);border-top:1px solid #2a2a1e;padding-top:14px;line-height:1.7;position:relative;z-index:1}
+#intro-btn{margin-top:20px;width:100%;padding:13px;font:inherit;font-size:11px;letter-spacing:.25em;background:transparent;color:var(--gold);border:1px solid var(--gold);cursor:pointer;position:relative;z-index:1;transition:background .2s}
+#intro-btn:hover{background:rgba(201,162,75,.08)}
+
+/* Ecran de fin */
+#endscreen{position:fixed;inset:0;background:#0b0b0d;z-index:8000;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+#endscreen .reveal-title{font-size:11px;letter-spacing:.35em;color:var(--dim);margin-bottom:8px;text-transform:uppercase}
+#endscreen .reveal-name{font-size:42px;letter-spacing:.2em;color:var(--gold);margin:10px 0;font-weight:bold}
+#endscreen .reveal-sub{font-size:13px;color:var(--dim);letter-spacing:.1em;margin-bottom:28px}
+#endscreen .reveal-score{background:var(--card);border:1px solid #2a2a2e;padding:16px 28px;margin-bottom:20px;font-size:13px;line-height:2;letter-spacing:.08em}
+#endscreen .reveal-score span{color:var(--gold)}
+#endscreen .reveal-classement{font-size:10px;color:var(--dim);letter-spacing:.12em;margin-top:16px;border-top:1px solid #2a2a2e;padding-top:12px;width:100%;max-width:400px}
+#endscreen .classement-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #111;font-size:11px}
+#endscreen .classement-row.me{color:var(--gold)}
+
+/* Flash pénalité */
+@keyframes flashRed{0%{background:rgba(210,69,59,.18)}100%{background:transparent}}
+.flash-pen{animation:flashRed .6s ease-out}
+@keyframes flashGold{0%{background:rgba(201,162,75,.22)}100%{background:transparent}}
+.flash-win{animation:flashGold .8s ease-out}
+
+</style></head><body><main>
+
+<!-- INTRO NARRATIVE -->
+<div id="intro">
+  <div id="intro-letter">
+    <div class="il-stamp">BRIGADE CRIMINELLE · VALMONT · RÉF. 98-0314</div>
+    <div class="il-title">LETTRE DE MISSION — CLASSIFIÉE NIVEAU 06</div>
+    <div class="il-body">Enquêteur,
+
+Vous êtes convoqué dans le cadre d’une affaire urgente et confidentielle.
+
+Le commissaire <em>Henri Valmont</em>, chef de la Brigade Criminelle, a été retrouvé mort dans la nuit du <em>13 au 14 novembre 1998</em>. Son bureau était fermé de l’intérieur. Sur son bureau : une tasse de café froide et un message glissé dessous.
+
+Cinq individus ont été identifiés. <em>L’un d’entre eux est coupable.</em>
+
+Vous disposez de cinq dossiers pour reconstituer les faits, tracer le parcours du meurtrier et désigner sa position exacte dans la Maison Valmont.
+
+<em>Chaque erreur vous coûte du temps. Chaque seconde compte.</em>
+
+Bonne chance. Vous en aurez besoin.</div>
+    <div class="il-sig">— Préfecture de Valmont · Division des affaires sensibles<br>Accès strictement réservé aux enquêteurs désignés</div>
+    <button id="intro-btn">ACCÉDER AUX DOSSIERS →</button>
+  </div>
+</div>
+
+<!-- ECRAN DE FIN -->
+<div id="endscreen">
+  <div class="reveal-title">AFFAIRE RÉSOLUE · OPÉRATION VALMONT</div>
+  <div class="reveal-name" id="end-name">HASSAN</div>
+  <div class="reveal-sub">est le <strong style="color:var(--fg)">meurtrier du commissaire Valmont</strong></div>
+  <div class="reveal-score">
+    <div>Enquêteur N° <span id="end-num">--</span></div>
+    <div>Temps total : <span id="end-time">--:--</span></div>
+    <div>Pénalités : <span id="end-pen">0 s</span></div>
+    <div style="border-top:1px solid #2a2a2e;margin-top:8px;padding-top:8px;font-size:16px;color:var(--gold)">Score final : <span id="end-score">--:--</span></div>
+  </div>
+  <div id="end-classement-wrap" class="reveal-classement">
+    <div style="margin-bottom:8px;font-size:9px;letter-spacing:.2em">CLASSEMENT FINAL</div>
+    <div id="end-classement"><span style="color:var(--dim);font-size:11px">Chargement…</span></div>
+  </div>
+</div>
+
+<h1 style="display:none" id="page-title">L’AFFAIRE VALMONT</h1><p class="sub" id="sub" style="display:none">Brigade Criminelle · 1998</p>
+
+<section id="gate" class="card hidden">
+  <p class="dim" style="text-align:center;margin-bottom:16px;font-size:11px;letter-spacing:.12em">IDENTIFICATION REQUISE · ACCÈS NIVEAU 06</p>
+  <div class="row"><input id="dos" inputmode="numeric" placeholder="N° ENQUÊTEUR" maxlength="2"><input id="pw" placeholder="CODE ACCÈS" autocapitalize="characters" autocomplete="off"></div>
+  <button id="enter" style="width:100%;margin-top:14px;letter-spacing:.2em">ENTRER DANS LE DOSSIER</button><div class="err" id="gerr"></div>
 </section>
 
-<section id="lobby" class="card hidden"><p class="dim" style="text-align:center">La séance s’ouvre dans</p><div class="big" id="cd">--:--:--</div></section>
+<section id="lobby" class="card hidden"><p class="dim" style="text-align:center;letter-spacing:.15em;margin-bottom:4px">L’AFFAIRE S’OUVRE DANS</p><div class="big" id="cd">--:--:--</div><p class="dim" style="text-align:center;font-size:10px;margin-top:8px;letter-spacing:.1em">Préparez-vous. Relisez votre dossier.</p></section>
 
 <section id="menu" class="hidden">
   <!-- Vidéo -->
@@ -147,7 +219,7 @@ button:hover{border-color:var(--gold)}
     <video id="menu-video" controls style="width:100%;border:1px solid #2a2a2e;display:block;max-height:280px;background:#000"></video>
   </div>
   <!-- Barre titre -->
-  <div class="menu-top-bar">SECRET INTELLIGENCE SERVICE · SYSTÈME DE GESTION DES DOSSIERS · ACCÈS NIVEAU 06</div>
+  <div class="menu-top-bar">BRIGADE CRIMINELLE · AFFAIRE VALMONT · SYSTÈME DE GESTION DES DOSSIERS · RÉF. 98-0314</div>
   <!-- En-tête stats -->
   <div class="menu-header">
     <div class="menu-header-cell">
@@ -579,9 +651,9 @@ iVBORw0KGgoAAAANSUhEUgAAA3cAAARrCAYAAAAggF94AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8
 </div>
 </section>
 
-<section id="end" class="card hidden"><div class="big">DOSSIER RÉSOLU</div><p class="dim" style="text-align:center" id="endTxt"></p></section>
+<section id="end" class="card hidden" style="display:none"></section>
 
-<section class="card"><div class="dim" style="margin-bottom:8px">CLASSEMENT EN DIRECT</div><div class="lb" id="lb"><span class="dim">Aucun enquêteur pour l’instant.</span></div><p class="dim" id="lbNote"></p></section>
+<section class="card" style="display:none"><div class="lb" id="lb"></div><p class="dim" id="lbNote"></p></section>
 </main>
 <script>
 // ====== À MODIFIER ======
@@ -624,8 +696,7 @@ function drawLB(){
 function render(){
   $("pen").textContent=P.pen;$("who").textContent="Dossier "+P.n;
   $("prog").style.width=(P.ch/CH.length*100)+"%";
-  if(P.ch>=CH.length){$("game").classList.add("hidden");$("end").classList.remove("hidden");
-    var t=fmt(score({done:P.done,pen:P.pen}));$("endTxt").textContent="Temps final : "+t+" · code "+P.n+"-"+Math.round(score({done:P.done,pen:P.pen}));return}
+  if(P.ch>=CH.length){$("game").classList.add("hidden");$("btn-centrale-wrap")&&($("btn-centrale-wrap").style.display="none");showEnd();return}
   var c=CH[P.ch];
   var sc=$("scene");sc.innerHTML="";
   if(c.sc){sc.appendChild($(c.sc).content.cloneNode(true));}
@@ -637,7 +708,7 @@ function render(){
           if(P.ch===3&&typeof initCh4==="function")try{initCh4();}catch(e){}
           if(P.ch===4&&typeof initCh5==="function")try{initCh5();}catch(e){}
         },150);
-    window.onCorrect=function(){P.ch++;if(P.ch>=CH.length){P.done=Date.now();save();setTimeout(render,900);}else{save();setTimeout(function(){$('game').classList.add('hidden');$('menu').classList.remove('hidden');renderDossiers&&renderDossiers();renderMenuLb&&renderMenuLb();},900);}};
+    window.onCorrect=function(){document.body.classList.remove("flash-win");void document.body.offsetWidth;document.body.classList.add("flash-win");setTimeout(function(){document.body.classList.remove("flash-win")},900);P.ch++;if(P.ch>=CH.length){P.done=Date.now();save();setTimeout(render,900);}else{save();setTimeout(function(){$('game').classList.add('hidden');$('btn-centrale-wrap')&&($('btn-centrale-wrap').style.display='none');$('menu').classList.remove('hidden');renderDossiers&&renderDossiers();renderMenuLb&&renderMenuLb();},900);}};
     window.addEventListener("message",function(e){
       if(e.data&&e.data.type==="addPen") window.addPen(e.data.val);
       if(e.data&&e.data.type==="onCorrect") window.onCorrect();
@@ -741,9 +812,9 @@ function renderDossiers(){
 }
 
 function renderMenuLb(){
-  if(!db) return;
+  if(!db){$("menu-lb").innerHTML='<span style="font-size:11px;color:var(--dim)">Classement synchronisé à la fin de la soirée.</span>';return;}
   db.query("scores",{order:"score",limit:10}).then(function(rows){
-    if(!rows||!rows.length) return;
+    if(!rows||!rows.length){$("menu-lb").innerHTML='<span style="font-size:11px;color:var(--dim)">Aucun enquêteur pour l\'instant.</span>';return;}
     var lb=$("menu-lb"); lb.innerHTML="";
     rows.forEach(function(r,i){
       var d=document.createElement("div");
@@ -757,8 +828,33 @@ function renderMenuLb(){
   }).catch(function(){});
 }
 
+function showEnd(){
+  var sc=fmt(score({done:P.done,pen:P.pen}));
+  $("end-num").textContent=P.n;
+  $("end-time").textContent=fmt((P.done-START)/1000);
+  $("end-pen").textContent=P.pen+" s";
+  $("end-score").textContent=sc;
+  var es=$("endscreen"); es.style.display="flex";
+  // Classement dans l'écran de fin
+  if(db){
+    db.query("scores",{order:"score",limit:10}).then(function(rows){
+      if(!rows||!rows.length)return;
+      var el=$("end-classement"); el.innerHTML="";
+      rows.forEach(function(r,i){
+        var d=document.createElement("div");
+        d.className="classement-row"+(r.n===P.n?" me":"");
+        d.innerHTML='<span>'+(i+1)+'. Enquêteur '+r.n+'</span><span>'+fmt(r.score)+'</span>';
+        el.appendChild(d);
+      });
+    }).catch(function(){});
+  } else {
+    $("end-classement").innerHTML='<span style="color:var(--dim);font-size:11px">Score : '+sc+' · Code : '+P.n+'-'+Math.round(score({done:P.done,pen:P.pen}))+' (communiquez ce code à l\'organisateur)</span>';
+  }
+}
 function begin(){
-  $("gate").classList.add("hidden");$("sub").textContent="Enquêteur "+P.n;
+  $("gate").classList.add("hidden");
+  // Vérifier si déjà fini
+  if(P.done && P.ch>=CH.length){showEnd();connect();save();return;}
   if(!started()){$("lobby").classList.remove("hidden")}else{showMenu();}
   setInterval(function(){
     if(!started()){var s=(START-new Date())/1000;$("cd").textContent=Math.floor(s/3600)+":"+String(Math.floor(s/60)%60).padStart(2,"0")+":"+String(Math.floor(s)%60).padStart(2,"0")}
@@ -767,6 +863,24 @@ function begin(){
     tickGame()},500);
   connect();save();
 }
+// Intro → Gate
+var _introShown=false;
+function showGate(){
+  $("intro").style.display="none";
+  $("gate").classList.remove("hidden");
+  $("page-title").style.display="block";
+  $("sub").style.display="block";
+}
+if(TEST){
+  // En mode test, skip intro
+  $("intro").style.display="none";
+  $("gate").classList.remove("hidden");
+  $("page-title").style.display="block";
+  $("sub").style.display="block";
+} else {
+  $("intro-btn").addEventListener("click",function(){showGate();});
+}
+
 $("enter").onclick=function(){
   var n=($("dos").value||"").padStart(2,"0"),w=norm($("pw").value);
   if(PASSWORDS[w]===n){
@@ -778,7 +892,7 @@ $("send").onclick=async function(){
   if(Date.now()<lockUntil||!P||P.ch>=CH.length)return;
   var h=await sha(norm($("ans").value));
   if(h===CH[P.ch].s){P.ch++;if(P.ch>=CH.length){P.done=Date.now();save();render();}else{save();$("game").classList.add("hidden");$("menu").classList.remove("hidden");renderDossiers&&renderDossiers();renderMenuLb&&renderMenuLb();}}
-  else{P.errs=P.errs||{};var e=(P.errs[P.ch]||0)+1;P.errs[P.ch]=e;lastAdd=WRONG_PEN*e;P.pen+=lastAdd;lockUntil=Date.now()+WRONG_LOCK*1000;save();$("pen").textContent=P.pen;$("ans").classList.remove("shake");void $("ans").offsetWidth;$("ans").classList.add("shake")}
+  else{P.errs=P.errs||{};var e=(P.errs[P.ch]||0)+1;P.errs[P.ch]=e;lastAdd=WRONG_PEN*e;P.pen+=lastAdd;lockUntil=Date.now()+WRONG_LOCK*1000;save();$("pen").textContent=P.pen;$("ans").classList.remove("shake");void $("ans").offsetWidth;$("ans").classList.add("shake");document.body.classList.remove("flash-pen");void document.body.offsetWidth;document.body.classList.add("flash-pen");setTimeout(function(){document.body.classList.remove("flash-pen")},700);}
 };
 $("ans").addEventListener("keydown",function(e){if(e.key==="Enter")$("send").onclick()});
 $("hint").onclick=function(){if(!P||P.ch>=CH.length||P.hints[P.ch])return;P.hints[P.ch]=1;P.pen+=HINT_PEN;save();render()};
