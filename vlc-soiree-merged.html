@@ -1288,10 +1288,8 @@ document.getElementById('ans-name').addEventListener('keydown',function(e){
 });
 }
 </script><script>
-(function(){
-  var el=document.getElementById("audio-data");
-  if(el){try{eval(el.textContent);}catch(e){console.error("audio-data eval error:",e);}}
-})();
+var _audioEl=document.getElementById("audio-data");
+if(_audioEl){try{(0,eval)(_audioEl.textContent);}catch(e){console.error("audio-data eval error:",e);}}
 </script>
 </body>
 </html>
