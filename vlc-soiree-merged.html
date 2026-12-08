@@ -1278,4 +1278,11 @@ document.getElementById('ans-name').addEventListener('keydown',function(e){
   if(e.key==='Enter')document.getElementById('btn-check5').click();
 });
 }
-</script></body></html>
+</script><script>
+(function(){
+  var el=document.getElementById("audio-data");
+  if(el){try{eval(el.textContent);}catch(e){console.error("audio-data eval error:",e);}}
+})();
+</script>
+</body>
+</html>
