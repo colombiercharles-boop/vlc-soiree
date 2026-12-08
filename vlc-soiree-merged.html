@@ -774,9 +774,18 @@ function render(){
     $("ans").style.display="none";$("send").style.display="none";$("hint").style.display="none";
     window.addPen=function(x){P.pen+=x;save();$("pen").textContent=P.pen;};
         setTimeout(function(){
-          if(P.ch===2&&typeof initCh3==="function")try{initCh3();}catch(e){}
-          if(P.ch===3&&typeof initCh4==="function")try{initCh4();}catch(e){}
-          if(P.ch===4&&typeof initCh5==="function")try{initCh5();}catch(e){}
+          if(P.ch===2){
+            if(typeof initCh3==="function"){try{initCh3();}catch(e){console.error("initCh3 error:",e);}}
+            else{console.error("initCh3 non définie, typeof=",typeof initCh3);}
+          }
+          if(P.ch===3){
+            if(typeof initCh4==="function"){try{initCh4();}catch(e){console.error("initCh4 error:",e);}}
+            else{console.error("initCh4 non définie");}
+          }
+          if(P.ch===4){
+            if(typeof initCh5==="function"){try{initCh5();}catch(e){console.error("initCh5 error:",e);}}
+            else{console.error("initCh5 non définie");}
+          }
         },150);
     window.onCorrect=function(){
   var chJustDone=P.ch+1;
